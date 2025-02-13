@@ -37,6 +37,8 @@ dependencies:
   firebase_core: ^3.10.1
   cloud_firestore: ^5.6.2
   responsive_grid: ^2.4.4
+  flutter_otp_text_field: ^1.4.0+2
+  flutter_easyloading: ^3.0.5
 
 dev_dependencies:
   flutter_test:

@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:xmor_display/firebase_options.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:xmor_display/pages/transaction.dart';
+import 'package:xmor_display/pages/otp-page.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 
 late final FirebaseApp app;
 
@@ -41,7 +42,8 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       // home: const MyHomePage(title: 'Flutter Demo Home Page'),
-      home: Transactionpage(),
+      home: Otppage(),
+      builder: EasyLoading.init(),
     );
   }
 }

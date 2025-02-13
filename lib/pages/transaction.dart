@@ -11,7 +11,10 @@ class Transactionpage extends StatefulWidget {
 
 class _TransactionpageState extends State<Transactionpage> {
   final Stream<QuerySnapshot> _usersStream =
-      FirebaseFirestore.instance.collection('cashier').snapshots();
+      FirebaseFirestore.instance.collection('barcode').snapshots();
+
+  final Stream<QuerySnapshot> _displayStream =
+      FirebaseFirestore.instance.collection('display').snapshots();
 
   @override
   Widget build(BuildContext context) {
@@ -47,13 +50,50 @@ class _TransactionpageState extends State<Transactionpage> {
                             "Jl. Mahar Martanegara No. 15, Cimahi 40531, Jawa Barat",
                             textAlign: TextAlign.center,
                           ),
-                          SizedBox(height: 20),
+                          SizedBox(height: 10),
                           Divider(),
                         ],
                       ),
                     ),
+                    ResponsiveGridRow(
+                      children: [
+                        ResponsiveGridCol(
+                          lg: 8,
+                          child: Text(
+                            "Product",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                        ResponsiveGridCol(
+                          lg: 1,
+                          child: Text(
+                            "QTY",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                            textAlign: TextAlign.end,
+                          ),
+                        ),
+                        ResponsiveGridCol(
+                          lg: 3,
+                          child: Text(
+                            "Price",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                            textAlign: TextAlign.end,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 20),
                     Container(
-                      height: MediaQuery.of(context).size.height * 0.7,
+                      height: MediaQuery.of(context).size.height * 0.63,
                       child: StreamBuilder<QuerySnapshot>(
                         stream: _usersStream,
                         builder: (BuildContext context,
@@ -72,21 +112,28 @@ class _TransactionpageState extends State<Transactionpage> {
                                 .map((DocumentSnapshot document) {
                               Map<String, dynamic> data =
                                   document.data()! as Map<String, dynamic>;
-                              return ListTile(
-                                title: Text(
-                                  data['name'],
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
+
+                              return ResponsiveGridRow(
+                                children: [
+                                  ResponsiveGridCol(
+                                    lg: 8,
+                                    child: Text(data['product']),
                                   ),
-                                ),
-                                trailing: Text(
-                                  "${data['station']}",
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
+                                  ResponsiveGridCol(
+                                    lg: 1,
+                                    child: Text(
+                                      "${data['qty']}",
+                                      textAlign: TextAlign.end,
+                                    ),
                                   ),
-                                ),
+                                  ResponsiveGridCol(
+                                    lg: 3,
+                                    child: Text(
+                                      "${data['price']}",
+                                      textAlign: TextAlign.end,
+                                    ),
+                                  ),
+                                ],
                               );
                             }).toList(),
                           );
@@ -94,83 +141,61 @@ class _TransactionpageState extends State<Transactionpage> {
                       ),
                     ),
                     Divider(),
-                    Container(
-                      height: MediaQuery.of(context).size.height * 0.13,
-                      child: ResponsiveGridRow(
-                        children: [
-                          //SUBTOTAL
-                          ResponsiveGridCol(
-                            lg: 9,
-                            child: Text(
-                              "Sub Total: ",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                              textAlign: TextAlign.end,
-                            ),
-                          ),
-                          ResponsiveGridCol(
-                            lg: 3,
-                            child: Text(
-                              "Rp. 100.000",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                              textAlign: TextAlign.end,
-                            ),
-                          ),
+                    StreamBuilder<QuerySnapshot>(
+                      stream: _displayStream,
+                      builder: (BuildContext context,
+                          AsyncSnapshot<QuerySnapshot> snapshot) {
+                        if (snapshot.hasError) {
+                          return Text('Something went wrong');
+                        }
 
-                          //DISC
-                          ResponsiveGridCol(
-                            lg: 9,
-                            child: Text(
-                              "DISC: ",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                              textAlign: TextAlign.end,
-                            ),
-                          ),
-                          ResponsiveGridCol(
-                            lg: 3,
-                            child: Text(
-                              "Rp. 0",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                              textAlign: TextAlign.end,
-                            ),
-                          ),
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return Text("Loading");
+                        }
 
-                          //Bayar
-                          ResponsiveGridCol(
-                            lg: 9,
-                            child: Text(
-                              "NETT: ",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                              textAlign: TextAlign.end,
+                        return Column(
+                            children: snapshot.data!.docs
+                                .map((DocumentSnapshot document) {
+                          Map<String, dynamic> data =
+                              document.data()! as Map<String, dynamic>;
+
+                          if (document.id != "123123") return Container();
+
+                          return Container(
+                            height: MediaQuery.of(context).size.height * 0.13,
+                            child: ResponsiveGridRow(
+                              children: [
+                                //Total Item
+                                ResponsiveGridCol(
+                                  lg: 6,
+                                  child: Text(
+                                    "Total Item: ${data['item']}\nTotal QTY: ${data['qty']}",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                    ),
+                                    textAlign: TextAlign.start,
+                                  ),
+                                ),
+
+                                //SUBTOTAL
+                                ResponsiveGridCol(
+                                  lg: 6,
+                                  child: Text(
+                                    "Sub Total: ${data['gross']}\nDisc: ${data['disc']}\nNett: ${data['nett']}",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                    ),
+                                    textAlign: TextAlign.end,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                          ResponsiveGridCol(
-                            lg: 3,
-                            child: Text(
-                              "Rp. 100.000",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                              textAlign: TextAlign.end,
-                            ),
-                          ),
-                        ],
-                      ),
+                          );
+                        }).toList());
+                      },
                     ),
                   ],
                 ),
