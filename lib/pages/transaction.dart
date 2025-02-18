@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_grid/responsive_grid.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:xmor_display/pages/otp-page.dart';
 
 class Transactionpage extends StatefulWidget {
   const Transactionpage({super.key});
@@ -93,7 +95,7 @@ class _TransactionpageState extends State<Transactionpage> {
                     ),
                     SizedBox(height: 20),
                     Container(
-                      height: MediaQuery.of(context).size.height * 0.63,
+                      height: MediaQuery.of(context).size.height * 0.61,
                       child: StreamBuilder<QuerySnapshot>(
                         stream: _usersStream,
                         builder: (BuildContext context,
@@ -162,37 +164,99 @@ class _TransactionpageState extends State<Transactionpage> {
 
                           if (document.id != "123123") return Container();
 
-                          return Container(
-                            height: MediaQuery.of(context).size.height * 0.13,
-                            child: ResponsiveGridRow(
-                              children: [
-                                //Total Item
-                                ResponsiveGridCol(
-                                  lg: 6,
-                                  child: Text(
-                                    "Total Item: ${data['item']}\nTotal QTY: ${data['qty']}",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 18,
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                height:
+                                    MediaQuery.of(context).size.height * 0.13,
+                                child: ResponsiveGridRow(
+                                  children: [
+                                    //Total Item
+                                    ResponsiveGridCol(
+                                      lg: 6,
+                                      child: Text(
+                                        "Total Item: ${data['item']}\nTotal QTY: ${data['qty']}",
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 18,
+                                        ),
+                                        textAlign: TextAlign.start,
+                                      ),
                                     ),
-                                    textAlign: TextAlign.start,
-                                  ),
-                                ),
 
-                                //SUBTOTAL
-                                ResponsiveGridCol(
-                                  lg: 6,
-                                  child: Text(
-                                    "Sub Total: ${data['gross']}\nDisc: ${data['disc']}\nNett: ${data['nett']}",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 18,
+                                    //SUBTOTAL
+                                    ResponsiveGridCol(
+                                      lg: 6,
+                                      child: Text(
+                                        "Sub Total: ${data['gross']}\nDisc: ${data['disc']}\nNett: ${data['nett']}",
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 18,
+                                        ),
+                                        textAlign: TextAlign.end,
+                                      ),
                                     ),
-                                    textAlign: TextAlign.end,
-                                  ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                              InkWell(
+                                onTap: () {
+                                  // set up the buttons
+                                  Widget cancelButton = TextButton(
+                                    child: Text("Tidak"),
+                                    onPressed: () {
+                                      Navigator.pop(context);
+                                    },
+                                  );
+                                  Widget continueButton = TextButton(
+                                    child: Text("Reset"),
+                                    onPressed: () async {
+                                      final SharedPreferences preferences =
+                                          await SharedPreferences.getInstance();
+                                      await preferences.remove("cashier_code");
+
+                                      Navigator.pushAndRemoveUntil(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (BuildContext context) =>
+                                              Otppage(),
+                                        ),
+                                        (Route<dynamic> route) => false,
+                                      );
+                                    },
+                                  );
+
+                                  // set up the AlertDialog
+                                  AlertDialog alert = AlertDialog(
+                                    title: Text("Reset?"),
+                                    content: Text(
+                                        "Apakah kamu yakin akan mereset cashier code?"),
+                                    actions: [
+                                      cancelButton,
+                                      continueButton,
+                                    ],
+                                  );
+
+                                  // show the dialog
+                                  showDialog(
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return alert;
+                                    },
+                                  );
+                                },
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.pin,
+                                    ),
+                                    SizedBox(width: 12),
+                                    Text("Reset cashier code")
+                                  ],
+                                ),
+                              ),
+                            ],
                           );
                         }).toList());
                       },

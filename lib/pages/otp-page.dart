@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:xmor_display/pages/transaction.dart';
 
 class Otppage extends StatefulWidget {
@@ -12,13 +13,6 @@ class Otppage extends StatefulWidget {
 }
 
 class _OtppageState extends State<Otppage> {
-  late TextEditingController controller1;
-  late TextEditingController controller2;
-  late TextEditingController controller3;
-  late TextEditingController controller4;
-  late TextEditingController controller5;
-  late TextEditingController controller6;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -69,10 +63,14 @@ class _OtppageState extends State<Otppage> {
                     .doc('$verificationCode')
                     .get()
                     .then(
-                  (DocumentSnapshot documentSnapshot) {
+                  (DocumentSnapshot documentSnapshot) async {
                     EasyLoading.dismiss();
 
                     if (documentSnapshot.exists) {
+                      final SharedPreferences prefs =
+                          await SharedPreferences.getInstance();
+                      await prefs.setString('cashier_code', verificationCode);
+
                       Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(

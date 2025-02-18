@@ -39,6 +39,7 @@ dependencies:
   responsive_grid: ^2.4.4
   flutter_otp_text_field: ^1.4.0+2
   flutter_easyloading: ^3.0.5
+  shared_preferences: ^2.5.2
 
 dev_dependencies:
   flutter_test:
