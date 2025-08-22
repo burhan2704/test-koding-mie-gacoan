@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:xmor_display/pages/otp-page.dart';
+
 class Transactionpage extends StatefulWidget {
   const Transactionpage({super.key});
 
@@ -13,13 +14,49 @@ class Transactionpage extends StatefulWidget {
 }
 
 class _TransactionpageState extends State<Transactionpage> {
-  final Stream<QuerySnapshot> _usersStream = FirebaseFirestore.instance.collection('barcode').snapshots();
-  final Stream<QuerySnapshot> _displayStream = FirebaseFirestore.instance.collection('display').snapshots();
+  String _cashierCode = ''; // Variabel untuk menyimpan kode kasir
 
   String header1 = "";
   String header2 = "";
 
   final formatRupiah = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCashierCode(); // Muat kode kasir saat halaman diinisialisasi
+  }
+
+  // Fungsi untuk memuat kode kasir dari SharedPreferences
+  void _loadCashierCode() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _cashierCode = prefs.getString('cashier_code') ?? '';
+    });
+  }
+
+  // Stream untuk koleksi barcode yang difilter
+  Stream<QuerySnapshot> _getBarcodeStream() {
+    if (_cashierCode.isEmpty) {
+      return Stream.empty(); // Mengembalikan stream kosong jika kode belum dimuat
+    }
+    return FirebaseFirestore.instance
+        .collection('barcode')
+        .where('display', isEqualTo: _cashierCode)
+        .snapshots();
+  }
+
+  // Stream untuk koleksi display yang difilter
+  Stream<QuerySnapshot> _getDisplayStream() {
+    if (_cashierCode.isEmpty) {
+      return Stream.empty(); // Mengembalikan stream kosong jika kode belum dimuat
+    }
+    // Mengambil dokumen tunggal dari koleksi 'display' berdasarkan ID
+    return FirebaseFirestore.instance
+        .collection('display')
+        .where(FieldPath.documentId, isEqualTo: _cashierCode)
+        .snapshots();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,8 +82,8 @@ class _TransactionpageState extends State<Transactionpage> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                           side: BorderSide(
-                            color: Colors.grey.shade400, // Warna outline
-                            width: 1, // Ketebalan outline
+                            color: Colors.grey.shade400,
+                            width: 1,
                           ),
                         ),
                         child: Padding(
@@ -90,8 +127,9 @@ class _TransactionpageState extends State<Transactionpage> {
                       SizedBox(height: 20),
                       Container(
                         height: screenHeight * 0.60,
+                        // Menggunakan stream yang sudah difilter
                         child: StreamBuilder<QuerySnapshot>(
-                          stream: _usersStream,
+                          stream: _getBarcodeStream(),
                           builder: (context, snapshot) {
                             if (snapshot.hasError) return Text('Error loading data');
                             if (snapshot.connectionState == ConnectionState.waiting) return Center(child: CircularProgressIndicator());
@@ -137,25 +175,18 @@ class _TransactionpageState extends State<Transactionpage> {
                       ),
                       SizedBox(height: 16),
                       Divider(thickness: 1.2),
+                      // Menggunakan stream yang sudah difilter
                       StreamBuilder<QuerySnapshot>(
-                        stream: _displayStream,
+                        stream: _getDisplayStream(),
                         builder: (context, snapshot) {
                           if (snapshot.hasError) return Text('Error fetching totals');
                           if (snapshot.connectionState == ConnectionState.waiting) return Center(child: CircularProgressIndicator());
 
-                          final docs = snapshot.data!.docs
-                              .map((doc) {
-                                final data = doc.data() as Map<String, dynamic>;
-                                final nett = double.tryParse(data['nett']?.toString() ?? '0') ?? 0.0;
-                                return {'data': data, 'nett': nett};
-                              })
-                              .where((entry) => (entry['nett'] as double) > 0)
-
-                              .toList();
+                          final docs = snapshot.data!.docs;
 
                           if (docs.isEmpty) return SizedBox.shrink();
 
-                          final data = docs.first['data'] as Map<String, dynamic>;
+                          final data = docs.first.data() as Map<String, dynamic>;
 
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             if (header1 != data['store_name']) {
@@ -171,8 +202,8 @@ class _TransactionpageState extends State<Transactionpage> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                               side: BorderSide(
-                                color: Colors.grey.shade400, // Warna outline
-                                width: 1, // Ketebalan outline
+                                color: Colors.grey.shade400,
+                                width: 1,
                               ),
                             ),
                             child: Padding(
@@ -203,7 +234,7 @@ class _TransactionpageState extends State<Transactionpage> {
                           
                         },
                       ),
-                      SizedBox(height: 5), // spacing
+                      SizedBox(height: 5),
                       InkWell(
                         onTap: () {
                           // set up the buttons
@@ -264,7 +295,6 @@ class _TransactionpageState extends State<Transactionpage> {
                           ),
                         ),
                       ),
-
                     ],
                   ),
                 ),
