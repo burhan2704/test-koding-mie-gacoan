@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
@@ -57,43 +56,37 @@ class _OtppageState extends State<Otppage> {
               onSubmit: (String verificationCode) async {
                 EasyLoading.show(status: 'loading...');
 
-                // check apakah kode ada atau tidak
-                await FirebaseFirestore.instance
-                    .collection('display')
-                    .doc('$verificationCode')
-                    .get()
-                    .then(
-                  (DocumentSnapshot documentSnapshot) async {
-                    EasyLoading.dismiss();
+                // Dummy check kode cashier
+                await Future.delayed(Duration(seconds: 1)); // Simulasi loading
+                EasyLoading.dismiss();
 
-                    if (documentSnapshot.exists) {
-                      final SharedPreferences prefs =
-                          await SharedPreferences.getInstance();
-                      await prefs.setString('cashier_code', verificationCode);
+                print('Kode yang dimasukkan: "' + verificationCode + '"');
+                if (verificationCode.trim() == '111111') {
+                  final SharedPreferences prefs =
+                      await SharedPreferences.getInstance();
+                  await prefs.setString('cashier_code', verificationCode.trim());
 
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(
-                          builder: (BuildContext context) => Transactionpage(),
-                        ),
-                        (Route<dynamic> route) => false,
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(
+                      builder: (BuildContext context) => TransactionpageDummy(),
+                    ),
+                    (Route<dynamic> route) => false,
+                  );
+
+                  print('Dummy cashier code valid: 111111');
+                } else {
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return AlertDialog(
+                        title: Text("Opps!"),
+                        content: Text(
+                            'Code tidak di temukan. Periksa kembali kode cashier anda'),
                       );
-
-                      print('Document data: ${documentSnapshot.data()}');
-                    } else {
-                      showDialog(
-                        context: context,
-                        builder: (context) {
-                          return AlertDialog(
-                            title: Text("Opps!"),
-                            content: Text(
-                                'Code tidak di temukan. Periksa kembali kode cashier anda'),
-                          );
-                        },
-                      );
-                    }
-                  },
-                );
+                    },
+                  );
+                }
               },
             ),
           ],

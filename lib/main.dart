@@ -82,20 +82,20 @@ class _MyHomePageState extends State<MyHomePage> {
         if (cashier_code == null) {
           Navigator.pushAndRemoveUntil(
             context,
-            MaterialPageRoute(builder: (BuildContext context) => Otppage()),
+            MaterialPageRoute(builder: (BuildContext context) => TransactionpageDummy()),
             (Route<dynamic> route) => false,
           );
         } else if (cashier_code == "") {
           Navigator.pushAndRemoveUntil(
             context,
-            MaterialPageRoute(builder: (BuildContext context) => Otppage()),
+            MaterialPageRoute(builder: (BuildContext context) => TransactionpageDummy()),
             (Route<dynamic> route) => false,
           );
         } else {
           Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(
-                builder: (BuildContext context) => Transactionpage()),
+                builder: (BuildContext context) => TransactionpageDummy()),
             (Route<dynamic> route) => false,
           );
         }
